@@ -52,12 +52,27 @@ The model extends the diagram:
 
 ```text
 oficina_martinius_2012/
+├── app.py                       # Interactive Streamlit + Plotly web app
+├── requirements.txt             # Python dependencies for Streamlit Cloud
 ├── build_oficina_model.py       # Full end-to-end modeling & export script
 ├── oficina_5wells_summary.csv   # Quantitative summary for the 5 wells
 ├── plots/                       # 7 generated QC & presentation figures (PNG)
 ├── wells_las/                   # 5 LAS 2.0 well logs (G1, G2, G3, B1, B2)
 └── segy/                        # 11 post-stack/attribute SEG-Ys + RGB .npy (3 large pre-stack gathers ignored)
 ```
+
+---
+
+## Interactive Web App (Streamlit)
+
+Run locally:
+
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+Or deploy directly to **Streamlit Community Cloud** from GitHub with main file path set to `app.py`.
 
 ---
 
