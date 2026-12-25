@@ -1,0 +1,15 @@
+# Large generated seismic outputs (regenerate by running build_oficina_model.py)
+segy/*.sgy
+segy/*.npy
+
+# Python cache / environment
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

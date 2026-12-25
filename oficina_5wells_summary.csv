@@ -1,0 +1,6 @@
+Well,Label,Class,X_m,Trace,Top_Oficina_m,Base_Oficina_m,Gross_m,Net_Pay_m,Perforated_m,NTG_pct,Avg_Phi,Avg_Sw,Avg_Rt_ohmm,Shale_m,Coal_m
+Well_B1_South_Shale,B1,BAD,620.0,63,250.8,495.0,244.0,40.0,33.0,16.4,0.279,0.266,37.0,198.0,0.0
+Well_G1_South_Channels,G1,GOOD,1450.0,146,257.4,498.4,241.0,107.0,107.0,44.4,0.305,0.171,68.5,125.0,0.0
+Well_G2_Central_Complex,G2,GOOD,2500.0,251,262.2,508.9,246.0,108.0,106.0,43.9,0.3,0.188,54.7,116.0,3.0
+Well_B2_Mud_Coal,B2,BAD,3300.0,331,267.9,511.7,244.0,25.0,17.0,10.2,0.28,0.27,40.0,193.0,4.0
+Well_G3_North_MouthBar,G3,GOOD,4050.0,406,276.1,517.0,241.0,125.0,123.0,51.9,0.297,0.196,59.8,113.0,2.0
