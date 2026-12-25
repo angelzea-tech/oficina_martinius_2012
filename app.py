@@ -207,17 +207,17 @@ with tab_seis:
             height=620,
             margin=dict(l=20, r=20, t=55, b=20),
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
         # Download buttons
         st.subheader("Download Raw Model Files (OpendTect / Petrel Ready)")
         dl_cols = st.columns(3)
         with dl_cols[0]:
             with open(data_path, "rb") as f:
-                st.download_button(f"Download {filename}", f, file_name=filename, use_container_width=True)
+                st.download_button(f"Download {filename}", f, file_name=filename, width="stretch")
         with dl_cols[1]:
             with open(SUMMARY_CSV, "rb") as f:
-                st.download_button("Download oficina_5wells_summary.csv", f, file_name=SUMMARY_CSV.name, use_container_width=True)
+                st.download_button("Download oficina_5wells_summary.csv", f, file_name=SUMMARY_CSV.name, width="stretch")
         with dl_cols[2]:
             st.caption("Pre-stack gathers (`angle`/`offset`) can be regenerated locally with `python build_oficina_model.py`.")
 
@@ -233,7 +233,7 @@ with tab_wells:
             ],
             axis=1,
         ),
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
     )
 
@@ -301,7 +301,7 @@ with tab_wells:
             legend=dict(orientation="h", yanchor="bottom", y=-0.12, xanchor="center", x=0.5),
             xaxis6=dict(overlaying="x2", side="top", range=[0.6, 0.0], showgrid=False, title="NPHI"),
         )
-        st.plotly_chart(wfig, use_container_width=True)
+        st.plotly_chart(wfig, width="stretch")
 
     st.subheader("Download LAS 2.0 Well Logs")
     l_cols = st.columns(5)
@@ -314,7 +314,7 @@ with tab_wells:
                         f"{row['Label']} ({row['Class']})\n{row['Well']}.las",
                         f,
                         file_name=lp.name,
-                        use_container_width=True,
+                        width="stretch",
                     )
 
 # --- TAB 3: STATIC GEOLOGICAL & QC PLOTS ---
@@ -332,4 +332,4 @@ with tab_plots:
         p = PLOTS_DIR / fname
         if p.exists():
             st.subheader(caption)
-            st.image(str(p), use_container_width=True)
+            st.image(str(p), width="stretch")
