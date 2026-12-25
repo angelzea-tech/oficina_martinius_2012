@@ -34,7 +34,7 @@ The model extends the diagram:
 
 ## Geophysical Attributes & Pre-Stack Gathers
 
-### Spectral Decomposition (RGB Blend: 10 / 22 / 70 Hz)
+### Spectral Decomposition of AVO `A − C` (RGB Blend: 10 / 22 / 70 Hz)
 ![Facies, Seismic and Spectral Decomposition](plots/03_facies_seismic_rgb.png)
 
 ### Shuey 3-Term AVO (`A`, `B`, `C`, `A+B`, `A−C`) & Dominant Tuning Frequency
@@ -78,7 +78,7 @@ Or deploy directly to **Streamlit Community Cloud** from GitHub with main file p
 
 ## How to Run & Regenerate All SEG-Y Files
 
-All 13 small 2D post-stack / LFM / AVO / spectral decomposition SEG-Y files (~1.45 MB each) and `oficina_rgb_image_ApB.npy` (4 MB) are included in `segy/`. The 3 large pre-stack gather files (`oficina_angle_gathers.sgy` 29 MB, `oficina_offset_gathers.sgy` 88 MB, `oficina_offset_gathers_nmo.sgy` 88 MB) are excluded via `.gitignore`. Running the script regenerates everything in under 1 minute:
+All 13 small 2D post-stack / LFM / AVO / spectral decomposition SEG-Y files (~1.45 MB each) and `oficina_rgb_image_AmC.npy` (4 MB) are included in `segy/`. The 3 large pre-stack gather files (`oficina_angle_gathers.sgy` 29 MB, `oficina_offset_gathers.sgy` 88 MB, `oficina_offset_gathers_nmo.sgy` 88 MB) are excluded via `.gitignore`. Running the script regenerates everything in under 1 minute:
 
 ```bash
 pip install numpy scipy segyio pandas matplotlib
@@ -88,7 +88,7 @@ python build_oficina_model.py
 This generates:
 - **Post-stack & LFM SEG-Ys:** `oficina_0_to_TD_seismic.sgy`, `oficina_LFM_velocity.sgy`, `oficina_LFM_vsvelocity.sgy`, `oficina_LFM_density.sgy`
 - **AVO SEG-Ys:** `oficina_AVO_Intercept_A.sgy`, `oficina_AVO_Gradient_B.sgy`, `oficina_AVO_Curvature_C.sgy`, `oficina_AVO_AplusB.sgy`, `oficina_AVO_AminusC.sgy`
-- **Spectral Decomposition:** `oficina_SpecDecon_{10,22,70}Hz.sgy`, `oficina_dominant_freq.sgy`, `oficina_rgb_image_ApB.npy`
+- **Spectral Decomposition (AVO `A − C`):** `oficina_SpecDecon_{10,22,70}Hz.sgy`, `oficina_dominant_freq.sgy`, `oficina_rgb_image_AmC.npy`
 - **Pre-stack HRS Gathers:** `oficina_angle_gathers.sgy`, `oficina_offset_gathers.sgy`, `oficina_offset_gathers_nmo.sgy`
 - **LAS 2.0 Wells (`wells_las/`):** `GR`, `RHOB`, `NPHI`, `RT`, `DTC`, `DTS`, `VP`, `VS`, `AI`, `SW`, `FAC`, `PERF`
 

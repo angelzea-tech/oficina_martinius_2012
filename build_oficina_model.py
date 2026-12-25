@@ -628,37 +628,46 @@ w_morlet = 2.5
 spec_cubes    = np.zeros((len(freqs), nt, nx))
 spec_cubesA   = np.zeros((len(freqs), nt, nx))
 spec_cubesB   = np.zeros((len(freqs), nt, nx))
+spec_cubesC   = np.zeros((len(freqs), nt, nx))
 spec_cubesApB = np.zeros((len(freqs), nt, nx))
+spec_cubesAmC = np.zeros((len(freqs), nt, nx))
 
 for i in range(nx):
     spec_cubes[:, :, i]    = custom_cwt_morlet(seismic[:, i], fs=fs, freqs=freqs, w=w_morlet)
     spec_cubesA[:, :, i]   = custom_cwt_morlet(avo_A[:, i],   fs=fs, freqs=freqs, w=w_morlet)
     spec_cubesB[:, :, i]   = custom_cwt_morlet(avo_B[:, i],   fs=fs, freqs=freqs, w=w_morlet)
+    spec_cubesC[:, :, i]   = custom_cwt_morlet(avo_C[:, i],   fs=fs, freqs=freqs, w=w_morlet)
     spec_cubesApB[:, :, i] = custom_cwt_morlet(AplusB[:, i],  fs=fs, freqs=freqs, w=w_morlet)
+    spec_cubesAmC[:, :, i] = custom_cwt_morlet(AminusC[:, i], fs=fs, freqs=freqs, w=w_morlet)
 
 rgb_image    = np.zeros((nt, nx, 3))
 rgb_imageB   = np.zeros((nt, nx, 3))
 rgb_imageApB = np.zeros((nt, nx, 3))
+rgb_imageAmC = np.zeros((nt, nx, 3))
 
 for idx in range(3):
     band    = np.sqrt(spec_cubes[idx])
     bandB   = np.sqrt(spec_cubesB[idx])
     bandApB = np.sqrt(spec_cubesApB[idx])  # Properly compressed (no **2 canceling sqrt)
+    bandAmC = np.sqrt(spec_cubesAmC[idx])
 
     p_low, p_high       = np.percentile(band, [5, 99])
     p_lowB, p_highB     = np.percentile(bandB, [5, 99])
     p_lowApB, p_highApB = np.percentile(bandApB, [5, 99])
+    p_lowAmC, p_highAmC = np.percentile(bandAmC, [5, 99])
 
     rgb_image[:, :, idx]    = (band - p_low) / (p_high - p_low + 1e-9)
     rgb_imageB[:, :, idx]   = (bandB - p_lowB) / (p_highB - p_lowB + 1e-9)
     rgb_imageApB[:, :, idx] = (bandApB - p_lowApB) / (p_highApB - p_lowApB + 1e-9)
+    rgb_imageAmC[:, :, idx] = (bandAmC - p_lowAmC) / (p_highAmC - p_lowAmC + 1e-9)
 
 rgb_image    = np.clip(rgb_image, 0, 1)
 rgb_imageB   = np.clip(rgb_imageB, 0, 1)
 rgb_imageApB = np.clip(rgb_imageApB, 0, 1)
+rgb_imageAmC = np.clip(rgb_imageAmC, 0, 1)
 
-# Dominant Tuning Frequency (Hz)
-weights = spec_cubesApB ** 2
+# Dominant Tuning Frequency (Hz) computed on AVO A - C (density reflectivity)
+weights = spec_cubesAmC ** 2
 dom_freq = np.sum(weights * freqs[:, None, None], axis=0) / (np.sum(weights, axis=0) + 1e-6)
 total_energy = np.sqrt(np.sum(weights, axis=0))
 dom_freq_masked = np.ma.masked_where(total_energy < np.percentile(total_energy, 42), dom_freq)
@@ -858,12 +867,12 @@ write_2d_segy(os.path.join(SEGY_DIR, "oficina_dominant_freq.sgy"), dom_freq)
 for idx, freq_hz in enumerate(freqs):
     write_2d_segy(
         os.path.join(SEGY_DIR, f"oficina_SpecDecon_{int(freq_hz)}Hz.sgy"),
-        spec_cubesApB[idx]
+        spec_cubesAmC[idx]
     )
 
 # Save RGB cube cleanly as .npy (3-channel RGB cannot be stored in standard 1-channel 2D SEG-Y)
-np.save(os.path.join(SEGY_DIR, "oficina_rgb_image_ApB.npy"), rgb_imageApB.astype(np.float32))
-print("Exported: oficina_rgb_image_ApB.npy (3-channel RGB blend; use individual Hz SEG-Ys in OpendTect)")
+np.save(os.path.join(SEGY_DIR, "oficina_rgb_image_AmC.npy"), rgb_imageAmC.astype(np.float32))
+print("Exported: oficina_rgb_image_AmC.npy (3-channel RGB blend of AVO A - C; use individual Hz SEG-Ys in OpendTect)")
 
 # ==========================================
 # 8. EXPORT ALL 5 WELLS TO LAS 2.0
@@ -1111,10 +1120,10 @@ axes[1].set_title("2. Synthetic Post-Stack Seismic (Note Strong Coal & Basement 
 axes[1].set_ylabel("TWT (ms)")
 fig.colorbar(im1, ax=axes[1], label="Amplitude")
 
-axes[2].imshow(rgb_imageApB, aspect="auto", extent=[x_min, x_max, t_max_ms, 0])
+axes[2].imshow(rgb_imageAmC, aspect="auto", extent=[x_min, x_max, t_max_ms, 0])
 overlay_wells_time(axes[2])
 axes[2].set_title(
-    f"3. Spectral Decomposition RGB Blend of AVO A+B (R: {int(freqs[0])} Hz | G: {int(freqs[1])} Hz | B: {int(freqs[2])} Hz)",
+    f"3. Spectral Decomposition RGB Blend of AVO A − C (R: {int(freqs[0])} Hz | G: {int(freqs[1])} Hz | B: {int(freqs[2])} Hz)",
     fontweight="bold"
 )
 axes[2].set_xlabel("Lateral Distance South → North (m)")
