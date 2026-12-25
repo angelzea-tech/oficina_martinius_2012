@@ -16,6 +16,7 @@ import numpy as np
 import pandas as pd
 import segyio
 import streamlit as st
+from PIL import Image
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
@@ -142,19 +143,41 @@ with tab_seis:
             _, twt_ms, x_m = load_segy(str(SEGY_DIR / "oficina_0_to_TD_seismic.sgy"))
             rgb = load_rgb(str(data_path))
             mask_t = (twt_ms >= twt_range[0]) & (twt_ms <= twt_range[1])
+            t_sub = twt_ms[mask_t]
             rgb_u8 = (rgb[mask_t, :, :] * 255).astype(np.uint8)
+            pil_img = Image.fromarray(rgb_u8, mode="RGB")
 
+            x0, x1 = float(x_m[0]), float(x_m[-1])
+            t0, t1 = float(t_sub[0]), float(t_sub[-1])
+
+            # Transparent dummy trace sets exact X/Y axes & hover without go.Image's 1:1 lock
             fig = go.Figure(
-                go.Image(
-                    z=rgb_u8,
-                    x0=float(x_m[0]),
-                    dx=float(x_m[1] - x_m[0]),
-                    y0=float(twt_ms[mask_t][0]),
-                    dy=float(twt_ms[1] - twt_ms[0]),
+                go.Heatmap(
+                    z=np.zeros((2, 2)),
+                    x=[x0, x1],
+                    y=[t0, t1],
+                    opacity=0.0,
+                    showscale=False,
+                    hovertemplate="Distance X: %{x:.0f} m<br>TWT: %{y:.0f} ms<extra></extra>",
                 )
             )
-            fig.update_yaxes(autorange="reversed", title="Two-Way Traveltime (ms)")
-            fig.update_xaxes(title="Lateral Distance South → North (m)")
+            fig.add_layout_image(
+                dict(
+                    source=pil_img,
+                    xref="x",
+                    yref="y",
+                    x=x0,
+                    y=t0,
+                    xanchor="left",
+                    yanchor="top",
+                    sizex=x1 - x0,
+                    sizey=t1 - t0,
+                    sizing="stretch",
+                    layer="below",
+                )
+            )
+            fig.update_xaxes(range=[x0, x1], title="Lateral Distance South → North (m)")
+            fig.update_yaxes(range=[t1, t0], title="Two-Way Traveltime (ms)")
         else:
             data, twt_ms, x_m = load_segy(str(data_path))
             mask_t = (twt_ms >= twt_range[0]) & (twt_ms <= twt_range[1])
