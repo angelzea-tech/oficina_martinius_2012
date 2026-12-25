@@ -481,6 +481,7 @@ wavelet = ricker(f0=42.0, dt=dt)
 seismic = np.zeros((nt, nx))
 avo_A = np.zeros((nt, nx))
 avo_B = np.zeros((nt, nx))
+avo_C = np.zeros((nt, nx))
 vp_start_time = np.zeros((nt, nx))
 vs_start_time = np.zeros((nt, nx))
 rho_start_time = np.zeros((nt, nx))
@@ -498,7 +499,9 @@ for i in range(nx):
     rc = np.append((ai_time[1:] - ai_time[:-1]) / (ai_time[1:] + ai_time[:-1]), 0.0)
     seismic[:, i] = np.convolve(rc, wavelet, mode="same")
 
-    # Shuey 2-term AVO Intercept (A) and Gradient (B)
+    # Shuey 3-term AVO Intercept (A), Gradient (B), and Curvature (C)
+    # R(theta) = A + B*sin^2(theta) + C*sin^2(theta)*tan^2(theta)
+    # Note: A - C = 0.5 * (drho / rho_bar) isolates the pure density reflectivity!
     dvp  = vp_t[1:] - vp_t[:-1]
     dvs  = vs_t[1:] - vs_t[:-1]
     drho = rho_t[1:] - rho_t[:-1]
@@ -511,14 +514,18 @@ for i in range(nx):
         0.5 * (dvp / vp_bar) - 2.0 * ((vs_bar / vp_bar) ** 2) * (drho / rho_bar + 2.0 * (dvs / vs_bar)),
         0.0
     )
+    r_C = np.append(0.5 * (dvp / vp_bar), 0.0)
 
     avo_A[:, i] = np.convolve(r_A, wavelet, mode="same")
     avo_B[:, i] = np.convolve(r_B, wavelet, mode="same")
+    avo_C[:, i] = np.convolve(r_C, wavelet, mode="same")
 
 seismic += 0.05 * np.std(seismic) * np.random.randn(nt, nx)
 avo_A   += 0.04 * np.std(avo_A) * np.random.randn(nt, nx)
 avo_B   += 0.07 * np.std(avo_B) * np.random.randn(nt, nx)
-AplusB = avo_A + avo_B
+avo_C   += 0.06 * np.std(avo_C) * np.random.randn(nt, nx)
+AplusB  = avo_A + avo_B
+AminusC = avo_A - avo_C
 
 # ==========================================
 # 5B. ANGLE GATHERS & OFFSET GATHERS (AKI-RICHARDS)
@@ -843,7 +850,9 @@ write_2d_segy(os.path.join(SEGY_DIR, "oficina_LFM_vsvelocity.sgy"), vs_start_tim
 write_2d_segy(os.path.join(SEGY_DIR, "oficina_LFM_density.sgy"), rho_start_time)
 write_2d_segy(os.path.join(SEGY_DIR, "oficina_AVO_Intercept_A.sgy"), avo_A)
 write_2d_segy(os.path.join(SEGY_DIR, "oficina_AVO_Gradient_B.sgy"), avo_B)
+write_2d_segy(os.path.join(SEGY_DIR, "oficina_AVO_Curvature_C.sgy"), avo_C)
 write_2d_segy(os.path.join(SEGY_DIR, "oficina_AVO_AplusB.sgy"), AplusB)
+write_2d_segy(os.path.join(SEGY_DIR, "oficina_AVO_AminusC.sgy"), AminusC)
 write_2d_segy(os.path.join(SEGY_DIR, "oficina_dominant_freq.sgy"), dom_freq)
 
 for idx, freq_hz in enumerate(freqs):
@@ -1138,8 +1147,8 @@ ax_inset.axis("off")
 fig.savefig(os.path.join(PLOTS_DIR, "03_facies_seismic_rgb.png"), dpi=180)
 plt.close(fig)
 
-# --- PLOT 4: AVO Attributes (Intercept A, Gradient B, A+B) & Dominant Frequency ---
-fig, axs = plt.subplots(2, 2, figsize=(15, 8.5), constrained_layout=True)
+# --- PLOT 4: Shuey 3-Term AVO (A, B, C, A+B, A-C) & Dominant Frequency ---
+fig, axs = plt.subplots(2, 3, figsize=(17.5, 8.8), constrained_layout=True)
 
 imA = axs[0, 0].imshow(avo_A, aspect="auto", extent=[x_min, x_max, t_max_ms, 0], cmap="seismic", vmin=-0.12, vmax=0.12)
 overlay_wells_time(axs[0, 0], y_label=190)
@@ -1152,6 +1161,11 @@ overlay_wells_time(axs[0, 1], y_label=190)
 axs[0, 1].set_title("AVO Gradient (B)")
 fig.colorbar(imB, ax=axs[0, 1])
 
+imC = axs[0, 2].imshow(avo_C, aspect="auto", extent=[x_min, x_max, t_max_ms, 0], cmap="seismic", vmin=-0.12, vmax=0.12)
+overlay_wells_time(axs[0, 2], y_label=190)
+axs[0, 2].set_title("AVO Curvature (C = ½ ΔVp/Vp)")
+fig.colorbar(imC, ax=axs[0, 2])
+
 imAB = axs[1, 0].imshow(AplusB, aspect="auto", extent=[x_min, x_max, t_max_ms, 0], cmap="seismic", vmin=-0.25, vmax=0.25)
 overlay_wells_time(axs[1, 0], y_label=190)
 axs[1, 0].set_title("AVO Attribute (A + B)")
@@ -1159,13 +1173,19 @@ axs[1, 0].set_xlabel("Distance (m)")
 axs[1, 0].set_ylabel("TWT (ms)")
 fig.colorbar(imAB, ax=axs[1, 0])
 
-imDF = axs[1, 1].imshow(dom_freq_masked, aspect="auto", extent=[x_min, x_max, t_max_ms, 0],
-                        cmap="turbo_r", vmin=freqs[0], vmax=freqs[-1])
-axs[1, 1].set_facecolor("black")
+imAC = axs[1, 1].imshow(AminusC, aspect="auto", extent=[x_min, x_max, t_max_ms, 0], cmap="seismic", vmin=-0.10, vmax=0.10)
 overlay_wells_time(axs[1, 1], y_label=190)
-axs[1, 1].set_title("Dominant Tuning Frequency (Hz) — Channel Thickness Indicator")
+axs[1, 1].set_title("AVO Attribute (A − C ≈ ½ Δρ/ρ)")
 axs[1, 1].set_xlabel("Distance (m)")
-fig.colorbar(imDF, ax=axs[1, 1], label="Hz")
+fig.colorbar(imAC, ax=axs[1, 1])
+
+imDF = axs[1, 2].imshow(dom_freq_masked, aspect="auto", extent=[x_min, x_max, t_max_ms, 0],
+                        cmap="turbo_r", vmin=freqs[0], vmax=freqs[-1])
+axs[1, 2].set_facecolor("black")
+overlay_wells_time(axs[1, 2], y_label=190)
+axs[1, 2].set_title("Dominant Tuning Frequency (Hz)")
+axs[1, 2].set_xlabel("Distance (m)")
+fig.colorbar(imDF, ax=axs[1, 2], label="Hz")
 
 for ax_ in axs.ravel():
     ax_.set_ylim(580, 180)

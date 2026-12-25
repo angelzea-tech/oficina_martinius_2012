@@ -37,7 +37,7 @@ The model extends the diagram:
 ### Spectral Decomposition (RGB Blend: 10 / 22 / 70 Hz)
 ![Facies, Seismic and Spectral Decomposition](plots/03_facies_seismic_rgb.png)
 
-### Shuey 2-Term AVO (`A`, `B`, `A+B`) & Dominant Tuning Frequency
+### Shuey 3-Term AVO (`A`, `B`, `C`, `A+B`, `A−C`) & Dominant Tuning Frequency
 ![AVO and Dominant Frequency](plots/04_avo_and_dominant_freq.png)
 
 ### Aki-Richards Pre-Stack Angle & Offset Gathers (`G2` vs `B2`)
@@ -58,7 +58,7 @@ oficina_martinius_2012/
 ├── oficina_5wells_summary.csv   # Quantitative summary for the 5 wells
 ├── plots/                       # 7 generated QC & presentation figures (PNG)
 ├── wells_las/                   # 5 LAS 2.0 well logs (G1, G2, G3, B1, B2)
-└── segy/                        # 11 post-stack/attribute SEG-Ys + RGB .npy (3 large pre-stack gathers ignored)
+└── segy/                        # 13 post-stack/attribute SEG-Ys + RGB .npy (3 large pre-stack gathers ignored)
 ```
 
 ---
@@ -78,7 +78,7 @@ Or deploy directly to **Streamlit Community Cloud** from GitHub with main file p
 
 ## How to Run & Regenerate All SEG-Y Files
 
-All 11 small 2D post-stack / LFM / AVO / spectral decomposition SEG-Y files (~1.45 MB each) and `oficina_rgb_image_ApB.npy` (4 MB) are included in `segy/`. The 3 large pre-stack gather files (`oficina_angle_gathers.sgy` 29 MB, `oficina_offset_gathers.sgy` 88 MB, `oficina_offset_gathers_nmo.sgy` 88 MB) are excluded via `.gitignore`. Running the script regenerates everything in under 1 minute:
+All 13 small 2D post-stack / LFM / AVO / spectral decomposition SEG-Y files (~1.45 MB each) and `oficina_rgb_image_ApB.npy` (4 MB) are included in `segy/`. The 3 large pre-stack gather files (`oficina_angle_gathers.sgy` 29 MB, `oficina_offset_gathers.sgy` 88 MB, `oficina_offset_gathers_nmo.sgy` 88 MB) are excluded via `.gitignore`. Running the script regenerates everything in under 1 minute:
 
 ```bash
 pip install numpy scipy segyio pandas matplotlib
@@ -87,7 +87,7 @@ python build_oficina_model.py
 
 This generates:
 - **Post-stack & LFM SEG-Ys:** `oficina_0_to_TD_seismic.sgy`, `oficina_LFM_velocity.sgy`, `oficina_LFM_vsvelocity.sgy`, `oficina_LFM_density.sgy`
-- **AVO SEG-Ys:** `oficina_AVO_Intercept_A.sgy`, `oficina_AVO_Gradient_B.sgy`, `oficina_AVO_AplusB.sgy`
+- **AVO SEG-Ys:** `oficina_AVO_Intercept_A.sgy`, `oficina_AVO_Gradient_B.sgy`, `oficina_AVO_Curvature_C.sgy`, `oficina_AVO_AplusB.sgy`, `oficina_AVO_AminusC.sgy`
 - **Spectral Decomposition:** `oficina_SpecDecon_{10,22,70}Hz.sgy`, `oficina_dominant_freq.sgy`, `oficina_rgb_image_ApB.npy`
 - **Pre-stack HRS Gathers:** `oficina_angle_gathers.sgy`, `oficina_offset_gathers.sgy`, `oficina_offset_gathers_nmo.sgy`
 - **LAS 2.0 Wells (`wells_las/`):** `GR`, `RHOB`, `NPHI`, `RT`, `DTC`, `DTS`, `VP`, `VS`, `AI`, `SW`, `FAC`, `PERF`
