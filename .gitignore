@@ -1,6 +1,7 @@
-# Large generated seismic outputs (regenerate by running build_oficina_model.py)
-segy/*.sgy
-segy/*.npy
+# Exclude only the 3 large pre-stack gather SEG-Ys (regenerate with build_oficina_model.py)
+segy/oficina_angle_gathers.sgy
+segy/oficina_offset_gathers.sgy
+segy/oficina_offset_gathers_nmo.sgy
 
 # Python cache / environment
 __pycache__/

@@ -56,14 +56,14 @@ oficina_martinius_2012/
 ├── oficina_5wells_summary.csv   # Quantitative summary for the 5 wells
 ├── plots/                       # 7 generated QC & presentation figures (PNG)
 ├── wells_las/                   # 5 LAS 2.0 well logs (G1, G2, G3, B1, B2)
-└── segy/                        # Created when script runs (excluded via .gitignore)
+└── segy/                        # 11 post-stack/attribute SEG-Ys + RGB .npy (3 large pre-stack gathers ignored)
 ```
 
 ---
 
 ## How to Run & Regenerate All SEG-Y Files
 
-Large generated `.sgy` and `.npy` files (~226 MB total) are excluded via `.gitignore` to keep the repository lightweight. Running the script regenerates all of them in under 1 minute:
+All 11 small 2D post-stack / LFM / AVO / spectral decomposition SEG-Y files (~1.45 MB each) and `oficina_rgb_image_ApB.npy` (4 MB) are included in `segy/`. The 3 large pre-stack gather files (`oficina_angle_gathers.sgy` 29 MB, `oficina_offset_gathers.sgy` 88 MB, `oficina_offset_gathers_nmo.sgy` 88 MB) are excluded via `.gitignore`. Running the script regenerates everything in under 1 minute:
 
 ```bash
 pip install numpy scipy segyio pandas matplotlib
