@@ -128,9 +128,9 @@ data_path = SEGY_DIR / filename
 # MAIN TABS
 # ==========================================
 tab_seis, tab_wells, tab_plots = st.tabs([
-    "Interactive 2D Seismic & Attributes",
-    "5 Perforated Wells & Logs",
-    "Geological & QC Figures",
+    "2D Seismic & Attributes",
+    "5 Wells & Logs",
+    "Geological & QC Config",
 ])
 
 # --- TAB 1: INTERACTIVE 2D SECTION ---
