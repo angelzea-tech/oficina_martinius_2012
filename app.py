@@ -31,7 +31,7 @@ st.set_page_config(
     layout="wide",
 )
 
-st.title("Oficina Formation — 2D Facies, Seismic, AVO & 5-Well Model")
+st.title("Oficina Formation — 2D Synthetic Seismic, AVO")
 st.markdown(
     "Interactive 2D synthetic section based on **A.W. Martinius et al. (2012)** "
     "extended upward with **Mesa / Las Piedras / Freites overburden (0 to ~244 m)** "
@@ -242,7 +242,7 @@ with tab_seis:
             with open(SUMMARY_CSV, "rb") as f:
                 st.download_button("Download oficina_5wells_summary.csv", f, file_name=SUMMARY_CSV.name, width="stretch")
         with dl_cols[2]:
-            st.caption("Pre-stack gathers (`angle`/`offset`) can be regenerated locally with `python build_oficina_model.py`.")
+            st.caption("Pre-stack gathers (`angle`/`offset`) can be regenerated locally ")
 
 # --- TAB 2: 5 PERFORATED WELLS & INTERACTIVE LOGS ---
 with tab_wells:
@@ -344,12 +344,13 @@ with tab_wells:
 with tab_plots:
     plot_items = [
         ("01_facies_and_seismic.png", "1. Full Facies Model (0–650 m) & Synthetic Post-Stack Seismic"),
-        ("02_oficina_zoom_architecture.png", "2. Zoomed Oficina Formation Architecture (Martinius et al., 2012) & Perforations"),
+        ("02_oficina_zoom_architecture.png", "2. Zoomed Oficina Formation Architecture (Martinius et al., 2012)"),
         ("03_facies_seismic_rgb.png", "3. Facies, Seismic & RGB Spectral Decomposition of AVO A − C (10 / 22 / 70 Hz)"),
         ("04_avo_and_dominant_freq.png", "4. Shuey 3-Term AVO (A, B, C, A+B, A−C) & Dominant Tuning Frequency"),
         ("05_prestack_gathers_qc.png", "5. Aki-Richards Pre-Stack Angle & Offset Gathers (G2 vs B2)"),
         ("06_five_wells_logs.png", "6. 5-Well Log Correlation Panel (GR, Resistivity, Facies, Perfs)"),
         ("07_rock_physics.png", "7. Rock Physics Cross-Sections (Vp, Vs, RHOB, Sw)"),
+        ("08_orino_2DMod.png", "8. Original Facies Model from Martinius et al., 2012"),
     ]
     for fname, caption in plot_items:
         p = PLOTS_DIR / fname
