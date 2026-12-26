@@ -28,7 +28,7 @@ SUMMARY_CSV = BASE_DIR / "oficina_5wells_summary.csv"
 
 st.set_page_config(
     page_title="Oficina Formation (Martinius 2012) — 2D Seismic & AVO Model",
-    page_icon="🛢️💧🌎",
+    page_icon="🛢️",
     layout="wide",
 )
 
