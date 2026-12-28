@@ -352,7 +352,10 @@ with tab_plots:
         ("06_five_wells_logs.png", "6. 5-Well Log Correlation Panel (GR, Resistivity, Facies, Perfs)"),
         ("07_rock_physics.png", "7. Rock Physics Cross-Sections (Vp, Vs, RHOB, Sw)"),
         ("08_orino_2DMod.png", "8. Original Facies Model from Martinius et al., 2012"),
-    ]
+        ("09_phase_decomp_validation_qc.png","9. Phase decomposition_QC from B. Russell, Q. Li, D. Hampson"),
+        ("10_phase_decomp_2D_sections.png", "10. Phase decomposition_QC from R. Meza et all"),
+        ("11_phase_thinning_and_well_gathers.png", "11. Time, Frequency, Phase Gather Chopra et all"),
+        ]
     for fname, caption in plot_items:
         p = PLOTS_DIR / fname
         if p.exists():
