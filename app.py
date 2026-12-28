@@ -1327,3 +1327,18 @@ elif file_A or file_B or file_C:
     st.info("Please upload all three matching A, B and C SEG-Y files.")
 else:
     st.caption("Upload A.sgy, B.sgy and C.sgy to begin PCA analysis.")
+
+st.markdown("---")
+
+st.markdown(
+    """
+    <div style="text-align: center;">
+        <p>GeoAVO – AVO Analysis and PCA</p>
+        <a href="https://thegeodelta.wordpress.com/" target="_blank">
+            Visit my website
+        </a>
+        <p>Developed for Quantitative Seismic Interpretation</p>
+    </div>
+    """,
+    unsafe_allow_html=True
+)
