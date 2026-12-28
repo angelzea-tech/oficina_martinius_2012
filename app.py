@@ -115,7 +115,7 @@ DATASETS = {
     "LFM Bulk Density (Rho0, g/cc)": ("oficina_LFM_density.sgy", "Magma", "Rho0 (g/cc)", "seq"),
     "PCA1 of AVO Attributes": ("global_pc1.sgy", "RdBu_r" , " PCA1", "sym"),
     "PCA2 of AVO Attributes": ("global_pc2.sgy", "RdBu_r" , " PCA2", "sym"),
-    "PCA3 of AVO Attributes": ("global_pc3.sgy", "RdBu_r" , " PCA2", "sym"),
+    "PCA3 of AVO Attributes": ("global_pc3.sgy", "RdBu_r" , " PCA3", "sym"),
     }
 
 st.sidebar.header("Display Controls")
